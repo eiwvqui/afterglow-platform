@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -335,7 +334,7 @@ export default function WorkspaceSetup({
 
         <div className="onboarding-intro">
           <div className="section-kicker">WORKSPACE SETUP</div>
-          <h1>Let's get your workspace ready.</h1>
+          <h1>Let&apos;s get your workspace ready.</h1>
           <p>
             A few quick steps will help us configure Afterglow around
             the way your organization works.
@@ -386,7 +385,7 @@ export default function WorkspaceSetup({
                 <div className="onboarding-step-label">01 / BASICS</div>
                 <h2>Name your workspace.</h2>
                 <p>
-                  This is the home for your organization's staff,
+                  This is the home for your organization&apos;s staff,
                   departments, records, and settings.
                 </p>
 
@@ -450,7 +449,7 @@ export default function WorkspaceSetup({
                 <div className="onboarding-step-label">02 / OVERVIEW</div>
                 <h2>Everything your team needs, in one place.</h2>
                 <p>
-                  Here's a quick introduction to the core tools available
+                  Here&apos;s a quick introduction to the core tools available
                   in your Afterglow workspace.
                 </p>
 
@@ -582,7 +581,7 @@ export default function WorkspaceSetup({
                     <span>
                       <b>Staff can view the staff directory</b>
                       <small>
-                        Let workspace members see the organization's directory.
+                        Let workspace members see the organization&apos;s directory.
                       </small>
                     </span>
                   </label>
@@ -668,7 +667,7 @@ export default function WorkspaceSetup({
 
                 <div className="onboarding-info-note">
                   Selecting an integration here does not authorize or
-                  connect an external account. You'll complete that
+                  connect an external account. You&apos;ll complete that
                   securely from the Integrations page.
                 </div>
               </>
@@ -680,7 +679,7 @@ export default function WorkspaceSetup({
                 <h2>Make Afterglow yours.</h2>
                 <p>
                   Set a few defaults for how your workspace should look
-                  and how you'd like to stay informed.
+                  and how you&apos;d like to stay informed.
                 </p>
 
                 <div className="onboarding-form">
@@ -780,7 +779,7 @@ export default function WorkspaceSetup({
             {step === 7 && (
               <>
                 <div className="onboarding-step-label">07 / FINAL REVIEW</div>
-                <h2>You're ready to launch.</h2>
+                <h2>You&apos;re ready to launch.</h2>
                 <p>
                   Take a moment to review your workspace details.
                   You can adjust these settings after setup.
@@ -828,7 +827,7 @@ export default function WorkspaceSetup({
                   <CheckCircle2 size={18} />
                   <span>
                     Your workspace will be created under your account.
-                    You'll be added as its owner.
+                    You&apos;ll be added as its owner.
                   </span>
                 </div>
               </>
