@@ -40,7 +40,7 @@ export default async function WorkspaceOnboardingPage() {
       <main className="onboarding-page">
         <div className="onboarding-shell">
           <div className="onboarding-card">
-            <h1>We couldn't load your setup.</h1>
+            <h1>We couldn&apos;t load your setup.</h1>
             <p>
               Please refresh the page. If the problem continues, check
               your Supabase permissions for workspace_onboarding.
