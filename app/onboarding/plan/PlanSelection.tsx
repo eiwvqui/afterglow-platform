@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Check, Loader2, Sparkles, ShieldCheck } from "lucide-react";
 
 type Props = { migrationMissing: boolean };
@@ -42,6 +44,7 @@ export default function PlanSelection({ migrationMissing }: Props) {
       });
 
       const result = await response.json();
+
       if (!response.ok) {
         throw new Error(result.error || "Unable to save your plan.");
       }
@@ -60,9 +63,9 @@ export default function PlanSelection({ migrationMissing }: Props) {
 
   return (
     <div className="plan-onboarding-wrap">
-      <a className="wordmark plan-brand" href="/">
+      <Link className="wordmark plan-brand" href="/">
         afterglow<span>.</span>
-      </a>
+      </Link>
 
       <div className="plan-heading">
         <div className="section-kicker">YOUR AFTERGLOW ACCOUNT</div>
