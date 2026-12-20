@@ -22,7 +22,17 @@ export default async function PlanOnboardingPage() {
     .maybeSingle();
 
   if (!profileError && profile?.account_plan) {
-    redirect("/dashboard");
+    const { data: progress } = await supabase
+      .from("workspace_onboarding")
+      .select("completed_at")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (progress?.completed_at) {
+      redirect("/dashboard");
+    }
+
+    redirect("/onboarding/workspace");
   }
 
   return (
