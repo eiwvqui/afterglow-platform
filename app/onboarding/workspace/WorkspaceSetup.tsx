@@ -9,15 +9,12 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  Circle,
   Loader2,
   ShieldCheck,
   Users,
   Network,
   BookOpen,
   Plug,
-  Settings2,
-  LayoutDashboard,
 } from "lucide-react";
 
 type Department = {
