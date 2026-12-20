@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -55,7 +54,7 @@ export default function PlanSelection({
         throw new Error(result.error || "Unable to save your plan.");
       }
 
-      router.replace("/dashboard");
+      router.replace("/onboarding/workspace");
       router.refresh();
     } catch (err) {
       setError(
@@ -78,7 +77,7 @@ export default function PlanSelection({
         <div className="plan-welcome-icon">
           <Sparkles size={21} />
         </div>
-        <h1>Choose how you&apos;d like to get started.</h1>
+        <h1>Choose how you'd like to get started.</h1>
         <p>
           Your plan sets the tools and workspace limits available to your
           organization. You can upgrade later.
@@ -87,10 +86,9 @@ export default function PlanSelection({
 
       {profileError && (
         <div className="plan-error" role="alert">
-          <b>We couldn&apos;t load your account profile.</b>
+          <b>We couldn't load your account profile.</b>
           <p>
-            The plan-selection options are still available. Here is the
-            database response to help us diagnose the issue:
+            Here is the database response to help diagnose the issue:
           </p>
           <code>{profileError}</code>
         </div>
