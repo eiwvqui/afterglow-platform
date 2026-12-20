@@ -13,7 +13,6 @@ import {
   Users,
   Network,
   BookOpen,
-  Plug,
 } from "lucide-react";
 
 type Department = {
