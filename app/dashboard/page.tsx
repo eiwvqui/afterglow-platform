@@ -40,7 +40,11 @@ export default async function DashboardPage() {
             We couldn&apos;t retrieve your Afterglow profile. Please refresh
             or sign in again.
           </p>
-          {profileError && <small>{profileError.message}</small>}
+          <small>
+            {profileError
+            ? `Database error: ${profileError.code ?? "unknown"} — ${profileError.message}`
+            : "No profile record was found for your signed-in account."}
+          </small>
           <Link href="/login">Return to sign in</Link>
         </section>
       </main>
