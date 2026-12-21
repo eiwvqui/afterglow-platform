@@ -34,26 +34,14 @@ export async function POST(request: Request) {
     !body.draft ||
     typeof body.draft !== "object" ||
     Array.isArray(body.draft) ||
+    typeof body.currentStep !== "number" ||
     !Number.isInteger(body.currentStep) ||
-    body.currentStep! < 1 ||
-    body.currentStep! > 7
+    body.currentStep < 1 ||
+    body.currentStep > 7
   ) {
     return NextResponse.json(
-      { error: "Your onboarding information is incomplete or invalid." },
+      { error: "Invalid workspace information." },
       { status: 400 }
-    );
-  }
-
-  const { data: existing } = await supabase
-    .from("workspace_onboarding")
-    .select("completed_at")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (existing?.completed_at) {
-    return NextResponse.json(
-      { error: "Your workspace setup has already been completed." },
-      { status: 409 }
     );
   }
 
@@ -65,18 +53,27 @@ export async function POST(request: Request) {
         draft: body.draft,
         current_step: body.currentStep,
         updated_at: new Date().toISOString(),
+        completed_at: null,
       },
       { onConflict: "user_id" }
     );
 
   if (error) {
-    console.error("Workspace onboarding save failed:", error.message);
+    console.error(
+      "Workspace autosave failed:",
+      error.message
+    );
 
     return NextResponse.json(
-      { error: "We couldn't save your progress. Please try again." },
+      {
+        error:
+          "We couldn't save your progress. Please try again.",
+      },
       { status: 500 }
     );
   }
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({
+    success: true,
+  });
 }
