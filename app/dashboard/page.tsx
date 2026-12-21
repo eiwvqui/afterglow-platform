@@ -24,31 +24,67 @@ export default async function DashboardPage() {
 
   if (authError || !user) redirect("/login");
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("account_plan, display_name, avatar_url")
-    .eq("id", user.id)
-    .maybeSingle();
+  let { data: profile, error: profileError } = await supabase
+  .from("profiles")
+  .select("account_plan, display_name, avatar_url")
+  .eq("id", user.id)
+  .maybeSingle();
 
-  if (profileError || !profile) {
+if (profileError) {
+  return (
+    <main className="dashboard-entry">
+      <section className="dashboard-entry-error">
+        <Sparkles size={24} />
+        <h1>We couldn&apos;t retrieve your profile.</h1>
+        <p>Please try signing in again.</p>
+        <small>
+          {profileError.code}: {profileError.message}
+        </small>
+        <Link href="/login">Return to sign in</Link>
+      </section>
+    </main>
+  );
+}
+
+if (!profile) {
+  const metadata = user.user_metadata ?? {};
+
+  const { data: createdProfile, error: createError } = await supabase
+    .from("profiles")
+    .upsert(
+      {
+        id: user.id,
+        display_name:
+          metadata.full_name ||
+          metadata.name ||
+          metadata.user_name ||
+          user.email?.split("@")[0] ||
+          "Afterglow user",
+        avatar_url: metadata.avatar_url || metadata.picture || null,
+      },
+      { onConflict: "id" }
+    )
+    .select("account_plan, display_name, avatar_url")
+    .single();
+
+  if (createError || !createdProfile) {
     return (
       <main className="dashboard-entry">
         <section className="dashboard-entry-error">
           <Sparkles size={24} />
-          <h1>Let&apos;s get your account ready.</h1>
-          <p>
-            We couldn&apos;t retrieve your Afterglow profile. Please refresh
-            or sign in again.
-          </p>
+          <h1>We couldn&apos;t finish setting up your account.</h1>
+          <p>Your login worked, but your profile could not be created.</p>
           <small>
-            {profileError
-            ? `Database error: ${profileError.code ?? "unknown"} — ${profileError.message}`
-            : "No profile record was found for your signed-in account."}
+            {createError?.code}: {createError?.message}
           </small>
           <Link href="/login">Return to sign in</Link>
         </section>
       </main>
     );
+  }
+
+  profile = createdProfile;
+}
   }
 
   if (!profile.account_plan) {
