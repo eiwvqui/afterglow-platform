@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
-  ArrowUpRight,
   Bell,
   BookOpen,
   CalendarClock,
@@ -278,7 +277,7 @@ export default async function WorkspaceDashboardPage({
               <div className={styles.eyebrow}>WORKSPACE OVERVIEW</div>
               <h1>Welcome to {workspace.name}.</h1>
               <p>
-                Your team's activity and workspace information, all in one
+                Your team&apos;s activity and workspace information, all in one
                 place.
               </p>
             </div>
@@ -351,8 +350,7 @@ export default async function WorkspaceDashboardPage({
                   </div>
                   <strong>No activity just yet</strong>
                   <p>
-                    Once your team starts recording entries, they will appear
-                    here.
+                    Once your team starts recording entries, they&apos;ll appear here.
                   </p>
                 </div>
               )}
