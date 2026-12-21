@@ -1,3 +1,4 @@
+
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -34,9 +35,9 @@ export default async function DashboardPage() {
       <main className="dashboard-entry">
         <section className="dashboard-entry-error">
           <Sparkles size={24} />
-          <h1>Let's get your account ready.</h1>
+          <h1>Let&apos;s get your account ready.</h1>
           <p>
-            We couldn't retrieve your Afterglow profile. Please refresh
+            We couldn&apos;t retrieve your Afterglow profile. Please refresh
             or sign in again.
           </p>
           {profileError && <small>{profileError.message}</small>}
@@ -58,11 +59,13 @@ export default async function DashboardPage() {
             <div className="dashboard-entry-icon">
               <Sparkles size={23} />
             </div>
-            <div className="section-kicker">A LITTLE SOMETHING TO GET STARTED</div>
-            <h1>Let's find your fit.</h1>
+            <div className="section-kicker">
+              A LITTLE SOMETHING TO GET STARTED
+            </div>
+            <h1>Let&apos;s find your fit.</h1>
             <p>
               Choose the plan that feels right for your organization.
-              We'll help you get everything ready from there.
+              We&apos;ll help you get everything ready from there.
             </p>
           </div>
 
@@ -86,9 +89,9 @@ export default async function DashboardPage() {
       <main className="dashboard-entry">
         <section className="dashboard-entry-error">
           <Sparkles size={24} />
-          <h1>We couldn't load your setup.</h1>
+          <h1>We couldn&apos;t load your setup.</h1>
           <p>
-            Your plan is saved, but we couldn't retrieve your workspace
+            Your plan is saved, but we couldn&apos;t retrieve your workspace
             onboarding progress.
           </p>
           <small>{progressError.message}</small>
@@ -121,7 +124,7 @@ export default async function DashboardPage() {
           <Sparkles size={24} />
           <h1>Your setup needs attention.</h1>
           <p>
-            Your onboarding was marked complete, but we couldn't find
+            Your onboarding was marked complete, but we couldn&apos;t find
             the workspace associated with your account.
           </p>
           {workspaceError && <small>{workspaceError.message}</small>}
@@ -194,7 +197,9 @@ export default async function DashboardPage() {
             <div>
               <div className="section-kicker">YOUR WORKSPACE</div>
               <h1>Welcome to {workspace.name}.</h1>
-              <p>Your workspace is ready. Here's a little overview.</p>
+              <p>
+                Your workspace is ready. Here&apos;s a little overview.
+              </p>
             </div>
             <Link href="/dashboard" className="dashboard-home-settings">
               Settings <ArrowUpRight size={15} />
@@ -204,7 +209,7 @@ export default async function DashboardPage() {
           <div className="dashboard-home-banner">
             <Sparkles size={20} />
             <div>
-              <b>You're all set!</b>
+              <b>You&apos;re all set!</b>
               <p>
                 Your workspace has been created. Start organizing your
                 staff and building your departments.
