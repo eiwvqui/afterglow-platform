@@ -24,7 +24,10 @@ export default async function DashboardPage() {
 
   if (authError || !user) redirect("/login");
 
-  let { data: profile, error: profileError } = await supabase
+  const {
+    data: initialProfile,
+    error: profileError,
+  } = await supabase
     .from("profiles")
     .select("account_plan, display_name, avatar_url")
     .eq("id", user.id)
@@ -45,6 +48,8 @@ export default async function DashboardPage() {
       </main>
     );
   }
+
+  let profile = initialProfile;
 
   if (!profile) {
     const metadata = user.user_metadata ?? {};
