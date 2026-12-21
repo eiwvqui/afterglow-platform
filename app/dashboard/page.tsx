@@ -1,248 +1,255 @@
-
+import { redirect } from "next/navigation";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import PlanSelection from "@/app/onboarding/plan/PlanSelection";
+import WorkspaceSetup from "@/app/onboarding/workspace/WorkspaceSetup";
 import {
   Users,
-  BookOpen,
   Network,
-  CalendarClock,
+  BookOpen,
+  CalendarDays,
   Settings,
-  LayoutDashboard,
-  Plug,
-  ShieldCheck,
-  Bell,
-  Search,
-  ChevronDown,
-  Crown,
+  ArrowUpRight,
+  Sparkles,
 } from "lucide-react";
 
-const nav = [
-  {
-    label: "WORKSPACE",
-    items: [
-      ["Overview", LayoutDashboard],
-      ["Staff directory", Users],
-      ["Departments", Network],
-      ["Logbooks", BookOpen],
-      ["Inactivity notices", CalendarClock],
-    ],
-  },
-  {
-    label: "CONFIGURATION",
-    items: [
-      ["Integrations", Plug],
-      ["Permissions", ShieldCheck],
-      ["Workspace settings", Settings],
-    ],
-  },
-] as const;
+export default async function DashboardPage() {
+  const supabase = await createClient();
 
-const departments: [string, number, number][] = [
-  ["Staffing", 42, 72],
-  ["Relations", 31, 54],
-  ["Moderation", 28, 48],
-  ["Human Resources", 27, 45],
-];
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
 
-const activities: [string, string, string][] = [
-  ["New staff member added", "Staffing", "12 min ago"],
-  ["Department updated", "Relations", "1 hr ago"],
-  ["Inactivity notice submitted", "Moderation", "3 hrs ago"],
-  ["Staff record updated", "Human Resources", "Yesterday"],
-];
+  if (authError || !user) redirect("/login");
 
-export default function DashboardPage() {
-  return (
-    <main className="dashboard-shell">
-      <aside className="sidebar">
-        <Link className="wordmark" href="/">
-          afterglow<span>.</span>
-        </Link>
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("account_plan, display_name, avatar_url")
+    .eq("id", user.id)
+    .maybeSingle();
 
-        <button className="workspace-switch">
-          <span className="workspace-icon">S</span>
-          <span>
-            <b>Sample workspace</b>
-            <small>Free plan</small>
-          </span>
-          <ChevronDown size={15} />
-        </button>
+  if (profileError || !profile) {
+    return (
+      <main className="dashboard-entry">
+        <section className="dashboard-entry-error">
+          <Sparkles size={24} />
+          <h1>Let's get your account ready.</h1>
+          <p>
+            We couldn't retrieve your Afterglow profile. Please refresh
+            or sign in again.
+          </p>
+          {profileError && <small>{profileError.message}</small>}
+          <Link href="/login">Return to sign in</Link>
+        </section>
+      </main>
+    );
+  }
 
-        {nav.map((group) => (
-          <div className="navgroup" key={group.label}>
-            <small>{group.label}</small>
-            {group.items.map(([label, Icon], i) => (
-              <Link
-                key={label}
-                className={
-                  i === 0 && group.label === "WORKSPACE"
-                    ? "side-link active"
-                    : "side-link"
-                }
-                href="/dashboard"
-              >
-                <Icon size={17} />
-                {label}
-              </Link>
-            ))}
-          </div>
-        ))}
-
-        <div className="sidebar-bottom">
-          <div className="upgrade">
-            <Crown size={17} />
-            <b>Make more room.</b>
-            <p>Unlock advanced tools for your team.</p>
-            <span>Explore Premium ↗</span>
+  if (!profile.account_plan) {
+    return (
+      <main className="dashboard-entry">
+        <div className="dashboard-entry-inner">
+          <div className="dashboard-entry-brand">
+            afterglow<span>.</span>
           </div>
 
-          <div className="profile">
-            <div className="avatar">G</div>
-            <span>
-              <b>Guest preview</b>
-              <small>Not connected</small>
-            </span>
-            <Settings size={16} />
-          </div>
-        </div>
-      </aside>
-
-      <section className="dash-content">
-        <header className="dash-top">
-          <div className="crumb">
-            Workspace <span>/</span> Overview
-          </div>
-          <div className="top-actions">
-            <button className="icon-button">
-              <Search size={18} />
-            </button>
-            <button className="icon-button">
-              <Bell size={18} />
-            </button>
-            <div className="avatar">G</div>
-          </div>
-        </header>
-
-        <div className="dash-inner">
-          <div className="dash-welcome">
-            <div>
-              <div className="section-kicker">
-                MONDAY, YOUR WORKSPACE
-              </div>
-              <h1>Good morning.</h1>
-              <p>
-                Here&apos;s what&apos;s happening across your team.
-              </p>
+          <div className="dashboard-entry-intro">
+            <div className="dashboard-entry-icon">
+              <Sparkles size={23} />
             </div>
-            <button className="button secondary">
-              Workspace settings <Settings size={16} />
-            </button>
-          </div>
-
-          <div className="notice">
-            <span>i</span>
+            <div className="section-kicker">A LITTLE SOMETHING TO GET STARTED</div>
+            <h1>Let's find your fit.</h1>
             <p>
-              <b>Preview mode</b> — this dashboard currently displays sample
-              data. Connect Supabase and enable Discord OAuth to use real
-              workspace data.
+              Choose the plan that feels right for your organization.
+              We'll help you get everything ready from there.
             </p>
           </div>
 
-          <div className="statgrid dash-stats">
-            <div className="stat">
-              <small>TOTAL STAFF</small>
-              <b>128</b>
-              <em>Across 4 departments</em>
+          <PlanSelection
+            profileError={null}
+            profileMissing={false}
+          />
+        </div>
+      </main>
+    );
+  }
+
+  const { data: progress, error: progressError } = await supabase
+    .from("workspace_onboarding")
+    .select("draft, current_step, completed_at")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (progressError) {
+    return (
+      <main className="dashboard-entry">
+        <section className="dashboard-entry-error">
+          <Sparkles size={24} />
+          <h1>We couldn't load your setup.</h1>
+          <p>
+            Your plan is saved, but we couldn't retrieve your workspace
+            onboarding progress.
+          </p>
+          <small>{progressError.message}</small>
+        </section>
+      </main>
+    );
+  }
+
+  if (!progress?.completed_at) {
+    return (
+      <WorkspaceSetup
+        initialDraft={progress?.draft ?? null}
+        initialStep={progress?.current_step ?? 1}
+      />
+    );
+  }
+
+  const { data: workspace, error: workspaceError } = await supabase
+    .from("workspaces")
+    .select("id, name, slug, plan, brand_color, created_at")
+    .eq("owner_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (workspaceError || !workspace) {
+    return (
+      <main className="dashboard-entry">
+        <section className="dashboard-entry-error">
+          <Sparkles size={24} />
+          <h1>Your setup needs attention.</h1>
+          <p>
+            Your onboarding was marked complete, but we couldn't find
+            the workspace associated with your account.
+          </p>
+          {workspaceError && <small>{workspaceError.message}</small>}
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="dashboard-home">
+      <aside className="dashboard-home-sidebar">
+        <Link href="/" className="dashboard-home-logo">
+          afterglow<span>.</span>
+        </Link>
+
+        <div className="dashboard-home-workspace">
+          <div
+            className="dashboard-home-workspace-icon"
+            style={{ background: workspace.brand_color }}
+          >
+            {workspace.name.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <b>{workspace.name}</b>
+            <small>{workspace.plan} plan</small>
+          </div>
+        </div>
+
+        <div className="dashboard-home-nav-label">WORKSPACE</div>
+        <Link href="/dashboard" className="dashboard-home-link active">
+          <Users size={17} /> Overview
+        </Link>
+        <Link href="/dashboard" className="dashboard-home-link">
+          <Users size={17} /> Staff directory
+        </Link>
+        <Link href="/dashboard" className="dashboard-home-link">
+          <Network size={17} /> Departments
+        </Link>
+        <Link href="/dashboard" className="dashboard-home-link">
+          <BookOpen size={17} /> Logbooks
+        </Link>
+        <Link href="/dashboard" className="dashboard-home-link">
+          <CalendarDays size={17} /> Inactivity notices
+        </Link>
+
+        <div className="dashboard-home-nav-label">CONFIGURATION</div>
+        <Link href="/dashboard" className="dashboard-home-link">
+          <Settings size={17} /> Workspace settings
+        </Link>
+      </aside>
+
+      <section className="dashboard-home-content">
+        <header className="dashboard-home-top">
+          <span>Workspace / Overview</span>
+          <div className="dashboard-home-user">
+            {profile.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={profile.avatar_url} alt="" />
+            ) : (
+              <span>
+                {(profile.display_name || "A").charAt(0).toUpperCase()}
+              </span>
+            )}
+            <b>{profile.display_name || "Your account"}</b>
+          </div>
+        </header>
+
+        <div className="dashboard-home-main">
+          <div className="dashboard-home-welcome">
+            <div>
+              <div className="section-kicker">YOUR WORKSPACE</div>
+              <h1>Welcome to {workspace.name}.</h1>
+              <p>Your workspace is ready. Here's a little overview.</p>
             </div>
-            <div className="stat">
-              <small>DEPARTMENTS</small>
-              <b>04</b>
-              <em>All departments active</em>
-            </div>
-            <div className="stat">
-              <small>OPEN NOTICES</small>
-              <b>06</b>
-              <em>Review when you can</em>
-            </div>
-            <div className="stat">
-              <small>RECENT LOGS</small>
-              <b>24</b>
-              <em>This month</em>
-            </div>
+            <Link href="/dashboard" className="dashboard-home-settings">
+              Settings <ArrowUpRight size={15} />
+            </Link>
           </div>
 
-          <div className="dash-panels">
-            <article className="panel">
-              <div className="panel-head">
-                <div>
-                  <h3>Department overview</h3>
-                  <p>Staff distribution across your organization.</p>
-                </div>
-                <button className="text-button">
-                  View departments →
-                </button>
-              </div>
-
-              {departments.map(([name, count, width]) => (
-                <div className="dept-row" key={name}>
-                  <div>
-                    <b>{name}</b>
-                    <span>{count} members</span>
-                  </div>
-                  <div className="bar">
-                    <i style={{ width: `${width}%` }} />
-                  </div>
-                </div>
-              ))}
-            </article>
-
-            <article className="panel">
-              <div className="panel-head">
-                <div>
-                  <h3>Recent activity</h3>
-                  <p>Latest changes in your workspace.</p>
-                </div>
-              </div>
-
-              {activities.map(([title, dept, time]) => (
-                <div className="activity-row" key={title}>
-                  <div className="activity-dot" />
-                  <div>
-                    <b>{title}</b>
-                    <small>
-                      {dept} · {time}
-                    </small>
-                  </div>
-                </div>
-              ))}
-            </article>
-          </div>
-
-          <div className="bottom-grid">
-            <article className="panel">
-              <h3>Quick access</h3>
-              <div className="quicklinks">
-                <Link href="/dashboard">
-                  <Users size={17} /> Staff directory <span>→</span>
-                </Link>
-                <Link href="/dashboard">
-                  <BookOpen size={17} /> Logbooks <span>→</span>
-                </Link>
-                <Link href="/dashboard">
-                  <CalendarClock size={17} /> Inactivity notices{" "}
-                  <span>→</span>
-                </Link>
-              </div>
-            </article>
-
-            <article className="panel integration-card">
-              <Plug size={20} />
-              <h3>Connect your tools</h3>
+          <div className="dashboard-home-banner">
+            <Sparkles size={20} />
+            <div>
+              <b>You're all set!</b>
               <p>
-                Roblox and Discord integrations are optional. Add them
-                whenever you&apos;re ready.
+                Your workspace has been created. Start organizing your
+                staff and building your departments.
               </p>
-              <Link href="/dashboard">Manage integrations →</Link>
+            </div>
+          </div>
+
+          <div className="dashboard-home-cards">
+            <article>
+              <Users size={20} />
+              <span>STAFF DIRECTORY</span>
+              <b>Ready to set up</b>
+              <small>Add your first staff members.</small>
             </article>
+            <article>
+              <Network size={20} />
+              <span>DEPARTMENTS</span>
+              <b>Workspace created</b>
+              <small>Your departments are ready.</small>
+            </article>
+            <article>
+              <BookOpen size={20} />
+              <span>LOGBOOKS</span>
+              <b>Ready to use</b>
+              <small>Keep your organization records here.</small>
+            </article>
+          </div>
+
+          <div className="dashboard-home-panel">
+            <div>
+              <h2>Workspace details</h2>
+              <p>A quick look at your new workspace.</p>
+            </div>
+            <div className="dashboard-home-detail">
+              <span>NAME</span>
+              <b>{workspace.name}</b>
+            </div>
+            <div className="dashboard-home-detail">
+              <span>WORKSPACE URL</span>
+              <b>afterglowhub.net/{workspace.slug}</b>
+            </div>
+            <div className="dashboard-home-detail">
+              <span>PLAN</span>
+              <b>{workspace.plan}</b>
+            </div>
           </div>
         </div>
       </section>
