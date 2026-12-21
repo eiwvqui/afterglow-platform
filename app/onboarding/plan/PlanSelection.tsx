@@ -54,7 +54,7 @@ export default function PlanSelection({
         throw new Error(result.error || "Unable to save your plan.");
       }
 
-      router.replace("/onboarding/workspace");
+      router.replace("/dashboard");
       router.refresh();
     } catch (err) {
       setError(
@@ -77,7 +77,7 @@ export default function PlanSelection({
         <div className="plan-welcome-icon">
           <Sparkles size={21} />
         </div>
-       <h1>Choose how you&apos;d like to get started.</h1>
+        <h1>Choose how you'd like to get started.</h1>
         <p>
           Your plan sets the tools and workspace limits available to your
           organization. You can upgrade later.
@@ -86,11 +86,8 @@ export default function PlanSelection({
 
       {profileError && (
         <div className="plan-error" role="alert">
-          <b>We couldn&apos;t load your account profile.</b>
-          <p>
-            Here is the database response to help diagnose the issue:
-          </p>
-          <code>{profileError}</code>
+          <b>We couldn't load your account profile.</b>
+          <p>{profileError}</p>
         </div>
       )}
 
@@ -132,7 +129,7 @@ export default function PlanSelection({
           <button
             className="button primary full plan-select-button"
             onClick={chooseFree}
-            disabled={loading}
+            disabled={loading || profileMissing || Boolean(profileError)}
           >
             {loading ? (
               <>
@@ -147,9 +144,7 @@ export default function PlanSelection({
 
         <section className="plan-choice-card premium-choice">
           <div className="plan-choice-top">
-            <span className="plan-eyebrow">
-              FOR GROWING ORGANIZATIONS
-            </span>
+            <span className="plan-eyebrow">FOR GROWING ORGANIZATIONS</span>
             <span className="plan-pill premium-pill">
               <Sparkles size={12} /> Premium
             </span>
@@ -157,7 +152,7 @@ export default function PlanSelection({
 
           <h2>Premium</h2>
           <div className="plan-price">
-            Choose billing <small>monthly or yearly</small>
+            Coming soon
           </div>
 
           <p className="plan-card-description">
@@ -173,21 +168,9 @@ export default function PlanSelection({
             ))}
           </ul>
 
-          <div className="premium-billing-options">
-            <div>
-              <b>Monthly</b>
-              <span>Pay month to month</span>
-            </div>
-            <div>
-              <b>Yearly</b>
-              <span>One annual payment</span>
-            </div>
-          </div>
-
           <button
             className="button secondary full plan-select-button"
             disabled
-            title="Premium checkout will be available after billing is configured"
           >
             Premium checkout coming soon
           </button>
@@ -206,7 +189,7 @@ export default function PlanSelection({
       </div>
 
       <p className="plan-footer">
-        You can review your plan and upgrade from account settings at any time.
+        You can review your plan and upgrade from account settings later.
       </p>
     </div>
   );
