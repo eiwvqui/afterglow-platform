@@ -188,7 +188,7 @@ export default async function ManagementPage({
     : "staff";
 
   const search = (query.q ?? "").toLowerCase();
-  const path = `/dashboard/workspace/${id}/manage`;
+  const path = `/dashboard/workspace/${id}`;
   const action = manageWorkspace.bind(null, id);
 
   const staffName = (memberId: string | null) =>
