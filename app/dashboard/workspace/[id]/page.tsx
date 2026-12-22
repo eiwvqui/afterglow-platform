@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -32,6 +33,25 @@ const comingSoonItems = [
   { label: "Settings", icon: Settings },
 ];
 
+function logSupabaseError(
+  operation: string,
+  error: {
+    message: string;
+    code?: string;
+    details?: string;
+    hint?: string;
+  } | null
+) {
+  if (!error) return;
+
+  console.error(`[Afterglow] ${operation} failed:`, {
+    message: error.message,
+    code: error.code,
+    details: error.details,
+    hint: error.hint,
+  });
+}
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
@@ -51,14 +71,28 @@ export default async function WorkspaceDashboardPage({
   params,
 }: PageProps) {
   const { id } = await params;
-  const supabase = await createClient();
+
+  let supabase;
+
+  try {
+    supabase = await createClient();
+  } catch (error) {
+    console.error("[Afterglow] Supabase client initialization failed:", error);
+    throw new Error("Unable to connect to the workspace database.");
+  }
 
   const {
     data: { user },
     error: authError,
   } = await supabase.auth.getUser();
 
-  if (authError || !user) redirect("/login");
+  if (authError) {
+    logSupabaseError("Authentication", authError);
+  }
+
+  if (!user) {
+    redirect("/login");
+  }
 
   const { data: workspace, error: workspaceError } =
     await supabase
@@ -70,10 +104,13 @@ export default async function WorkspaceDashboardPage({
       .maybeSingle();
 
   if (workspaceError) {
+    logSupabaseError("Workspace lookup", workspaceError);
     throw new Error("Unable to load this workspace.");
   }
 
-  if (!workspace) notFound();
+  if (!workspace) {
+    notFound();
+  }
 
   const isOwner = workspace.owner_id === user.id;
 
@@ -86,6 +123,7 @@ export default async function WorkspaceDashboardPage({
       .maybeSingle();
 
   if (membershipError) {
+    logSupabaseError("Workspace membership lookup", membershipError);
     throw new Error("Unable to verify workspace access.");
   }
 
@@ -137,16 +175,36 @@ export default async function WorkspaceDashboardPage({
       .maybeSingle(),
   ]);
 
-  const queryError = [
-    staffResult.error,
-    departmentResult.error,
-    logbookResult.error,
-    pendingResult.error,
-    recentResult.error,
-    profileResult.error,
-  ].find(Boolean);
+  const queryErrors = {
+    staff: staffResult.error,
+    departments: departmentResult.error,
+    logbooks: logbookResult.error,
+    inactivity: pendingResult.error,
+    recentActivity: recentResult.error,
+    profile: profileResult.error,
+  };
 
-  if (queryError) {
+  const hasQueryError = Object.values(queryErrors).some(Boolean);
+
+  if (hasQueryError) {
+    console.error("[Afterglow] Workspace overview queries failed:", {
+      workspaceId: id,
+      userId: user.id,
+      errors: Object.fromEntries(
+        Object.entries(queryErrors).map(([name, error]) => [
+          name,
+          error
+            ? {
+                message: error.message,
+                code: error.code,
+                details: error.details,
+                hint: error.hint,
+              }
+            : null,
+        ])
+      ),
+    });
+
     throw new Error("Unable to load workspace overview information.");
   }
 
@@ -243,7 +301,11 @@ export default async function WorkspaceDashboardPage({
           <div className={styles.sidebarNote}>
             <Crown size={16} />
             <div>
-              <strong>{workspace.plan === "premium" ? "Premium workspace" : "Free workspace"}</strong>
+              <strong>
+                {workspace.plan === "premium"
+                  ? "Premium workspace"
+                  : "Free workspace"}
+              </strong>
               <span>Workspace plan</span>
             </div>
           </div>
@@ -350,7 +412,8 @@ export default async function WorkspaceDashboardPage({
                   </div>
                   <strong>No activity just yet</strong>
                   <p>
-                    Once your team starts recording entries, they&apos;ll appear here.
+                    Once your team starts recording entries, they will appear
+                    here.
                   </p>
                 </div>
               )}
@@ -390,7 +453,9 @@ export default async function WorkspaceDashboardPage({
 
                 <div>
                   <span>Your access</span>
-                  <strong>{isOwner ? "Owner" : membership?.title || "Staff member"}</strong>
+                  <strong>
+                    {isOwner ? "Owner" : membership?.title || "Staff member"}
+                  </strong>
                 </div>
               </div>
 
@@ -403,7 +468,9 @@ export default async function WorkspaceDashboardPage({
           </section>
 
           <footer className={styles.footer}>
-            <span>afterglow<span className={styles.footerDot}>.</span></span>
+            <span>
+              afterglow<span className={styles.footerDot}>.</span>
+            </span>
             <span>People management, simplified.</span>
           </footer>
         </div>
